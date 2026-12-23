@@ -41,7 +41,10 @@ function ciniki_sponsors_templates_sponsorsExcel(&$ciniki, $tnid, $args) {
     $objPHPExcelWorksheet->setCellValueByColumnAndRow($col++, $row, 'Sponsorships', false);
     $objPHPExcelWorksheet->setCellValueByColumnAndRow($col++, $row, 'In Kind Value', false);
     $objPHPExcelWorksheet->setCellValueByColumnAndRow($col++, $row, 'Sold Amount', false);
-    $objPHPExcelWorksheet->getStyle('A1:D1')->getFont()->setBold(true);
+    $objPHPExcelWorksheet->setCellValueByColumnAndRow($col++, $row, 'Phone', false);
+    $objPHPExcelWorksheet->setCellValueByColumnAndRow($col++, $row, 'Email', false);
+    $objPHPExcelWorksheet->setCellValueByColumnAndRow($col++, $row, 'Address', false);
+    $objPHPExcelWorksheet->getStyle('A1:G1')->getFont()->setBold(true);
     $col = 0;
     $row++;
 
@@ -63,6 +66,22 @@ function ciniki_sponsors_templates_sponsorsExcel(&$ciniki, $tnid, $args) {
         } else {
             $objPHPExcelWorksheet->setCellValueByColumnAndRow($col++, $row, '', false);
         }
+        if( isset($sponsor['phones']) ) {
+            $objPHPExcelWorksheet->setCellValueByColumnAndRow($col++, $row, $sponsor['phones'], false);
+        } else {
+            $objPHPExcelWorksheet->setCellValueByColumnAndRow($col++, $row, '', false);
+        }
+        if( isset($sponsor['emails']) ) {
+            $objPHPExcelWorksheet->setCellValueByColumnAndRow($col++, $row, $sponsor['emails'], false);
+        } else {
+            $objPHPExcelWorksheet->setCellValueByColumnAndRow($col++, $row, '', false);
+        }
+        if( isset($sponsor['addresses']) ) {
+            $objPHPExcelWorksheet->getStyle(chr($col+65) . $row)->getAlignment()->setWrapText(true);
+            $objPHPExcelWorksheet->setCellValueByColumnAndRow($col++, $row, $sponsor['addresses'], false);
+        } else {
+            $objPHPExcelWorksheet->setCellValueByColumnAndRow($col++, $row, '', false);
+        }
         $col = 0;
         $row++;
     }
@@ -75,10 +94,10 @@ function ciniki_sponsors_templates_sponsorsExcel(&$ciniki, $tnid, $args) {
     $objPHPExcelWorksheet->setCellValueByColumnAndRow($col++, $row, "=SUM(B2:B" . ($row-1) . ')', false); 
     $objPHPExcelWorksheet->setCellValueByColumnAndRow($col++, $row, "=SUM(C2:C" . ($row-1) . ')', false); 
     $objPHPExcelWorksheet->setCellValueByColumnAndRow($col++, $row, "=SUM(D2:D" . ($row-1) . ')', false); 
-    $objPHPExcelWorksheet->getStyle("A{$row}:D{$row}")->getFont()->setBold(true);
+    $objPHPExcelWorksheet->getStyle("A{$row}:G{$row}")->getFont()->setBold(true);
     $row++;
 
-    for($i = 0; $i < 4; $i++) {
+    for($i = 0; $i < 7; $i++) {
         $objPHPExcelWorksheet->getColumnDimension(chr($i+65))->setAutoSize(true);
     }
     $objPHPExcelWorksheet->freezePaneByColumnAndRow(0, 2);

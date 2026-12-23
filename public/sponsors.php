@@ -339,6 +339,49 @@ function ciniki_sponsors_sponsors($ciniki) {
         // Output to excel
         //
         if( isset($args['output']) && $args['output'] == 'excel' ) {
+            //
+            // Get the customer contact details
+            //
+            ciniki_core_loadMethod($ciniki, 'ciniki', 'customers', 'hooks', 'customerDetails2');
+            foreach($sponsors as $sid => $sponsor) {
+                if( $sponsor['customer_id'] > 0 ) {
+                    $rc = ciniki_customers_hooks_customerDetails2($ciniki, $args['tnid'], [
+                        'customer_id' => $sponsor['customer_id'],
+                        'addresses' => 'yes',
+                        'phones' => 'yes',
+                        ]);
+                    if( $rc['stat'] != 'ok' ) {
+                        return array('stat'=>'fail', 'err'=>array('code'=>'ciniki.sponsors.74', 'msg'=>'Unable to lookup customer', 'err'=>$rc['err']));
+                    }
+                    $sponsors[$sid]['phones'] = '';
+                    $sponsors[$sid]['emails'] = '';
+                    $sponsors[$sid]['addresses'] = '';
+                    if( isset($rc['customer']['phones']) ) {
+                        foreach($rc['customer']['phones'] as $phone) {
+                            if( $phone['phone_number'] != '' ) {
+                                $sponsors[$sid]['phones'] .= ($sponsors[$sid]['phones'] != '' ? ', ' : '')
+                                    . ($phone['phone_label'] != '' ? $phone['phone_label'] . ': ' : '') . $phone['phone_number'];
+                            }
+                        }
+                    }
+                    if( isset($rc['customer']['emails']) ) {
+                        foreach($rc['customer']['emails'] as $email) {
+                            if( $email['address'] != '' ) {
+                                $sponsors[$sid]['emails'] .= ($sponsors[$sid]['emails'] != '' ? ', ' : '') . $email['address'];
+                            }
+                        }
+                    }
+                    if( isset($rc['customer']['addresses']) ) {
+                        foreach($rc['customer']['addresses'] as $address) {
+                            if( $address['joined'] != '' ) {
+                                $sponsors[$sid]['addresses'] .= ($sponsors[$sid]['addresses'] != '' ? ', ' : '')
+                                    . ($address['label'] != '' && $address['label'] != 'Address' ? $address['label'] . ': ' : '') . $address['joined'];
+                            }
+                        }
+                    }
+                }
+            }
+
             ciniki_core_loadMethod($ciniki, 'ciniki', 'sponsors', 'templates', 'sponsorsExcel');
             $rc = ciniki_sponsors_templates_sponsorsExcel($ciniki, $args['tnid'], array(
                 'sponsors' => $sponsors,
